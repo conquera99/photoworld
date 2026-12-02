@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en" data-zcode-design>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Photoworld — Option 1: Editorial Darkroom</title>
+    <style>
+        :root {
+            --bg: #09090b;
+            --surface: #121216;
+            --surface-2: #19191f;
+            --surface-glass: rgba(9, 9, 11, 0.84);
+            --text: #f4f1ea;
+            --text-muted: #a19d94;
+            --text-subtle: #8c8880;
+            --accent: #c9a96e;
+            --accent-ink: #09090b;
+            --accent-soft: rgba(201, 169, 110, 0.14);
+            --border: rgba(244, 241, 234, 0.1);
+            --border-strong: rgba(244, 241, 234, 0.22);
+            --overlay-scrim: rgba(9, 9, 11, 0.94);
+            --hero-grad-top: rgba(9, 9, 11, 0.45);
+            --hero-grad-mid: rgba(9, 9, 11, 0.18);
+            --hero-grad-bottom: rgba(9, 9, 11, 0.98);
+            --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            --font-body: 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-pill: 999px;
+            --space-gutter: clamp(16px, 4vw, 48px);
+            --max-width: 1380px;
+            --motion-fast: 180ms;
+            --motion-base: 320ms;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --header-h: 64px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.55;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: 0;
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 8px;
+            z-index: 999;
+            padding: 10px 16px;
+            background: var(--accent);
+            color: var(--accent-ink);
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .skip-link:focus {
+            left: 16px;
+        }
+
+        /* Header: Single-row compact sticky bar on desktop & mobile */
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            height: var(--header-h);
+            padding: 0 var(--space-gutter);
+            padding-top: env(safe-area-inset-top, 0px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            transition: background var(--motion-base) var(--ease-out),
+                border-color var(--motion-base) var(--ease-out);
+            border-bottom: 1px solid transparent;
+        }
+
+        .site-header.scrolled,
+        .site-header.solid {
+            background: var(--surface-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom-color: var(--border);
+        }
+
+        .brand-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 44px;
+            padding: 4px 2px;
+        }
+
+        .brand-logo {
+            height: 34px;
+            width: auto;
+            filter: brightness(0) invert(1);
+            opacity: 0.94;
+        }
+
+        .brand-name {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .primary-nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-link {
+            min-height: 44px;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            position: relative;
+            transition: color var(--motion-fast) var(--ease-out);
+        }
+
+        .nav-link:hover,
+        .nav-link[aria-current='page'] {
+            color: var(--text);
+        }
+
+        .nav-link[aria-current='page']::after {
+            content: '';
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 10px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        /* Views */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            min-height: 100svh;
+            display: flex;
+            align-items: flex-end;
+            padding: calc(var(--header-h) + 32px) var(--space-gutter) clamp(48px, 8vh, 88px);
+            overflow: hidden;
+        }
+
+        .hero-media {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 42%;
+            opacity: 0.56;
+        }
+
+        .hero-scrim {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(
+                180deg,
+                var(--hero-grad-top) 0%,
+                var(--hero-grad-mid) 38%,
+                var(--hero-grad-bottom) 100%
+            );
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+            gap: 32px;
+            align-items: end;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(40px, 6.2vw, 72px);
+            font-weight: 400;
+            line-height: 1.06;
+            letter-spacing: -0.025em;
+            color: var(--text);
+            margin-bottom: 20px;
+        }
+
+        .hero-lead {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            max-width: 52ch;
+            margin-bottom: 32px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-primary {
+            min-height: 46px;
+            padding: 0 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            color: var(--accent-ink);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            min-height: 46px;
+            padding: 0 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: border-color var(--motion-fast), background var(--motion-fast);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .hero-meta-card {
+            justify-self: end;
+            padding: 18px 20px;
+            background: var(--surface-glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            min-width: 240px;
+        }
+
+        .hero-meta-label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .hero-meta-title {
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+
+        .hero-meta-spec {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        /* Section shell */
+        .section {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: clamp(56px, 8vw, 96px) var(--space-gutter);
+        }
+
+        .section-top {
+            padding-top: calc(var(--header-h) + 40px);
+        }
+
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 3.6vw, 42px);
+            font-weight: 400;
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+        }
+
+        .section-count {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* Sticky Horizontal Category Rail (Mobile-first snap scroll) */
+        .filter-bar {
+            position: sticky;
+            top: var(--header-h);
+            z-index: 20;
+            background: var(--surface-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            margin: 0 calc(var(--space-gutter) * -1) 28px;
+            padding: 12px var(--space-gutter);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-rail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .filter-rail::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-pill {
+            flex: 0 0 auto;
+            scroll-snap-align: start;
+            min-height: 44px;
+            padding: 0 18px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: border-color var(--motion-fast), color var(--motion-fast), background var(--motion-fast);
+        }
+
+        .filter-pill:hover {
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .filter-pill[aria-pressed='true'] {
+            background: var(--text);
+            border-color: var(--text);
+            color: var(--bg);
+        }
+
+        .filter-pill-count {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            opacity: 0.72;
+        }
+
+        /* Pure-CSS Editorial Grid (zero JS masonry, zero CLS) */
+        .editorial-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .photo-card {
+            grid-column: span 4;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .photo-card.featured {
+            grid-column: span 8;
+        }
+
+        .photo-card.wide {
+            grid-column: span 6;
+        }
+
+        .photo-trigger {
+            display: block;
+            width: 100%;
+            text-align: left;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            transition: border-color var(--motion-fast) var(--ease-out);
+        }
+
+        .photo-trigger:hover {
+            border-color: var(--border-strong);
+        }
+
+        .photo-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            overflow: hidden;
+            background: var(--surface-2);
+        }
+
+        .photo-card.featured .photo-frame,
+        .photo-card.wide .photo-frame {
+            aspect-ratio: 16 / 10;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--motion-base) var(--ease-out);
+        }
+
+        .photo-trigger:hover .photo-frame img {
+            transform: scale(1.03);
+        }
+
+        .photo-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            padding: 12px 14px;
+            background: var(--surface);
+        }
+
+        .photo-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .photo-cat {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        /* About View */
+        .about-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+            gap: clamp(32px, 5vw, 72px);
+            align-items: start;
+        }
+
+        .about-portrait {
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            aspect-ratio: 4 / 5;
+            background: var(--surface);
+        }
+
+        .about-portrait img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+        }
+
+        .about-name {
+            font-family: var(--font-display);
+            font-size: clamp(34px, 4.5vw, 52px);
+            font-weight: 400;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+        }
+
+        .about-bio {
+            font-size: 16px;
+            line-height: 1.65;
+            color: var(--text-muted);
+            max-width: 60ch;
+            margin-bottom: 28px;
+        }
+
+        .about-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            padding: 20px 0;
+            margin-bottom: 28px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-subtle);
+            margin-bottom: 4px;
+        }
+
+        .detail-val {
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .social-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .social-link {
+            min-height: 44px;
+            padding: 0 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            transition: border-color var(--motion-fast), color var(--motion-fast);
+        }
+
+        .social-link:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        /* Darkroom Gesture Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: var(--overlay-scrim);
+            display: none;
+            flex-direction: column;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px var(--space-gutter);
+            border-bottom: 1px solid var(--border);
+            transition: opacity var(--motion-fast);
+        }
+
+        .lightbox-counter {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+        }
+
+        .lightbox-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            min-width: 44px;
+            min-height: 44px;
+            padding: 0 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            transition: border-color var(--motion-fast), background var(--motion-fast);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--border-strong);
+            background: var(--surface-2);
+        }
+
+        .lightbox-stage {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px var(--space-gutter);
+            touch-action: pan-y;
+        }
+
+        .lightbox-img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+            user-select: none;
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            min-width: 46px;
+            min-height: 46px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-strong);
+            background: var(--surface-glass);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color var(--motion-fast), opacity var(--motion-fast);
+        }
+
+        .lightbox-nav:hover {
+            border-color: var(--accent);
+        }
+
+        .lightbox-prev {
+            left: 16px;
+        }
+
+        .lightbox-next {
+            right: 16px;
+        }
+
+        .lightbox-hud {
+            padding: 16px var(--space-gutter) 20px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            transition: opacity var(--motion-fast);
+        }
+
+        .lightbox.hud-hidden .lightbox-topbar,
+        .lightbox.hud-hidden .lightbox-hud,
+        .lightbox.hud-hidden .lightbox-nav {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .hud-title {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 400;
+            margin-bottom: 4px;
+        }
+
+        .hud-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            max-width: 60ch;
+        }
+
+        .hud-meta {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        /* Footer */
+        .site-footer {
+            border-top: 1px solid var(--border);
+            padding: 32px var(--space-gutter);
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .demo-note {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        /* Tablet */
+        @media (max-width: 1024px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+            }
+            .hero-meta-card {
+                justify-self: start;
+            }
+            .photo-card,
+            .photo-card.featured,
+            .photo-card.wide {
+                grid-column: span 6;
+            }
+            .photo-card.featured .photo-frame,
+            .photo-card.wide .photo-frame {
+                aspect-ratio: 4 / 5;
+            }
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+            .about-portrait {
+                max-width: 340px;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 640px) {
+            :root {
+                --header-h: 56px;
+            }
+            .brand-name {
+                display: none;
+            }
+            .brand-logo {
+                height: 28px;
+            }
+            .nav-link {
+                padding: 0 10px;
+                font-size: 12px;
+                letter-spacing: 0.07em;
+            }
+            .nav-link[aria-current='page']::after {
+                left: 10px;
+                right: 10px;
+            }
+            .hero {
+                padding-bottom: 40px;
+            }
+            .hero-meta-card {
+                width: 100%;
+                min-width: 0;
+            }
+            .editorial-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .photo-card,
+            .photo-card.featured,
+            .photo-card.wide {
+                grid-column: span 1;
+            }
+            .photo-card.featured {
+                grid-column: span 2;
+            }
+            .photo-card.featured .photo-frame {
+                aspect-ratio: 16 / 10;
+            }
+            .photo-caption {
+                padding: 9px 10px;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .photo-title {
+                font-size: 13px;
+            }
+            .lightbox-nav {
+                display: none;
+            }
+            .hud-meta {
+                text-align: left;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header" id="siteHeader">
+        <button type="button" class="brand-btn" data-nav="home" aria-label="Photoworld Home">
+            <img src="assets/logo.png" alt="JunTeng Photoworld" class="brand-logo" width="44" height="34" />
+            <span class="brand-name">Photoworld</span>
+        </button>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+            <button type="button" class="nav-link" data-nav="home" aria-current="page">Home</button>
+            <button type="button" class="nav-link" data-nav="gallery">Gallery</button>
+            <button type="button" class="nav-link" data-nav="about">About</button>
+        </nav>
+    </header>
+
+    <main id="main-content" data-variant="editorial-darkroom">
+        <!-- HOME VIEW -->
+        <div class="view active" id="view-home" data-od-id="home-view">
+            <section class="hero" aria-label="Featured work">
+                <div class="hero-media">
+                    <img src="assets/hero-mist.jpg" alt="Low clouds drifting over a dark forested ridge" fetchpriority="high" />
+                </div>
+                <div class="hero-scrim" aria-hidden="true"></div>
+                <div class="hero-inner">
+                    <div>
+                        <p class="eyebrow">Option 01 · Editorial Darkroom</p>
+                        <h1 class="hero-title">Capturing Quiet Moments in Light &amp; Shadow</h1>
+                        <p class="hero-lead">
+                            Every photograph tells a story. A frozen moment in time that evokes emotion and preserves memories forever.
+                        </p>
+                        <div class="hero-actions">
+                            <button type="button" class="btn-primary" data-nav="gallery">
+                                Explore Gallery
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path d="M5 12h14M13 6l6 6-6 6" />
+                                </svg>
+                            </button>
+                            <button type="button" class="btn-ghost" data-nav="about">About Benny</button>
+                        </div>
+                    </div>
+                    <aside class="hero-meta-card" aria-label="Cover photograph notes">
+                        <p class="hero-meta-label">Featured Plate · 01</p>
+                        <p class="hero-meta-title">Mist Over Pine Ridge</p>
+                        <p class="hero-meta-spec">Landscape · 35mm · f/2.8 · ISO 400</p>
+                    </aside>
+                </div>
+            </section>
+
+            <section class="section" aria-labelledby="latest-heading">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Selected Archive</p>
+                        <h2 class="section-title" id="latest-heading">Latest Work</h2>
+                    </div>
+                    <button type="button" class="btn-ghost" data-nav="gallery">View All 12 Frames</button>
+                </div>
+
+                <div class="editorial-grid" id="homeGrid"></div>
+            </section>
+        </div>
+
+        <!-- GALLERY VIEW -->
+        <div class="view" id="view-gallery" data-od-id="gallery-view">
+            <section class="section section-top" aria-labelledby="gallery-heading">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Curated Index</p>
+                        <h1 class="section-title" id="gallery-heading">Gallery</h1>
+                    </div>
+                    <p class="section-count" id="galleryCount">12 photographs</p>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-rail" id="filterRail" role="group" aria-label="Filter photographs by category"></div>
+                </div>
+
+                <div class="editorial-grid" id="galleryGrid"></div>
+            </section>
+        </div>
+
+        <!-- ABOUT VIEW -->
+        <div class="view" id="view-about" data-od-id="about-view">
+            <section class="section section-top" aria-labelledby="about-heading">
+                <div class="about-grid">
+                    <div class="about-portrait">
+                        <img src="assets/profile-benny.jpg" alt="Benny outdoors among foliage" />
+                    </div>
+                    <div>
+                        <p class="eyebrow">Photographer</p>
+                        <h1 class="about-name" id="about-heading">Benny</h1>
+                        <p class="about-bio">
+                            Passionate about capturing fleeting moments and transforming them into timeless stories. Every frame is an opportunity to preserve beauty, emotion, and the quiet geometry of everyday life.
+                        </p>
+                        <div class="about-details">
+                            <div>
+                                <p class="detail-label">Focus</p>
+                                <p class="detail-val">Landscape, Street &amp; Architecture</p>
+                            </div>
+                            <div>
+                                <p class="detail-label">Portfolio</p>
+                                <p class="detail-val">Conquera99 Photoworld</p>
+                            </div>
+                        </div>
+                        <div class="social-row">
+                            <a class="social-link" href="https://instagram.com/conquera99" target="_blank" rel="noreferrer">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                                    <circle cx="12" cy="12" r="4" />
+                                    <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
+                                </svg>
+                                Instagram
+                            </a>
+                            <a class="social-link" href="https://facebook.com/conquera99" target="_blank" rel="noreferrer">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path d="M14 9h3V5h-3a4 4 0 0 0-4 4v3H7v4h3v5h4v-5h3l1-4h-4V9a1 1 0 0 1 1-1Z" />
+                                </svg>
+                                Facebook
+                            </a>
+                            <a class="social-link" href="https://twitter.com/conquera99" target="_blank" rel="noreferrer">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path d="M4 4l16 16M20 4L4 20" />
+                                </svg>
+                                X / Twitter
+                            </a>
+                            <a class="social-link" href="https://github.com/conquera99" target="_blank" rel="noreferrer">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path d="M9 19c-4 1.2-4-2-6-2.5m12 4.5v-3.5a3 3 0 0 0-.9-2.3c3-.3 6-1.5 6-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.5s-1.1-.4-3.6 1.4a12.5 12.5 0 0 0-6.6 0C5.9 1 4.8 1.4 4.8 1.4a4.8 4.8 0 0 0-.1 3.5A5.2 5.2 0 0 0 3.3 8.5c0 5.2 3 6.4 6 6.7a3 3 0 0 0-.9 2.3V21" />
+                                </svg>
+                                GitHub
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <span>&copy; 2026 Conquera99 Photoworld</span>
+        <span class="demo-note">Design Preview · Sample photography stand-ins</span>
+    </footer>
+
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer" aria-hidden="true">
+        <div class="lightbox-topbar">
+            <span class="lightbox-counter" id="lbCounter">01 / 12</span>
+            <div class="lightbox-actions">
+                <button type="button" class="icon-btn" id="lbToggleHud">Hide Info</button>
+                <button type="button" class="icon-btn" id="lbClose" aria-label="Close viewer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="lightbox-stage" id="lbStage">
+            <button type="button" class="lightbox-nav lightbox-prev" id="lbPrev" aria-label="Previous photograph">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6" />
+                </svg>
+            </button>
+            <img class="lightbox-img" id="lbImg" src="" alt="" />
+            <button type="button" class="lightbox-nav lightbox-next" id="lbNext" aria-label="Next photograph">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M9 6l6 6-6 6" />
+                </svg>
+            </button>
+        </div>
+        <div class="lightbox-hud">
+            <div>
+                <p class="eyebrow" id="lbCategory" style="margin-bottom:6px">Landscape</p>
+                <h2 class="hud-title" id="lbTitle">Title</h2>
+                <p class="hud-desc" id="lbDesc"></p>
+            </div>
+            <div class="hud-meta">
+                <p id="lbDate"></p>
+                <p id="lbSpec"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var PHOTOS = [
+                {
+                    id: 'p1',
+                    title: 'Mist Over Pine Ridge',
+                    category: 'Landscape',
+                    src: 'assets/hero-mist.jpg',
+                    desc: 'Low cloud drifting across dense mountain pines just after dawn rain.',
+                    date: '14 October 2025',
+                    spec: '35mm · f/2.8 · 1/250s',
+                    layout: 'featured'
+                },
+                {
+                    id: 'p2',
+                    title: 'Lantern Alley in Rain',
+                    category: 'Street',
+                    src: 'assets/street-alley.jpg',
+                    desc: 'A quiet passerby beneath warm lantern glow during an evening shower.',
+                    date: '02 November 2025',
+                    spec: '50mm · f/1.8 · 1/125s',
+                    layout: 'normal'
+                },
+                {
+                    id: 'p3',
+                    title: 'Monolith Shadows',
+                    category: 'Architecture',
+                    src: 'assets/arch-monoliths.jpg',
+                    desc: 'Late-afternoon light slicing across raw concrete towers.',
+                    date: '19 November 2025',
+                    spec: '28mm · f/5.6 · 1/500s',
+                    layout: 'normal'
+                },
+                {
+                    id: 'p4',
+                    title: 'Window Study in Monochrome',
+                    category: 'Portrait',
+                    src: 'assets/portrait-bw.jpg',
+                    desc: 'Natural directional light portrait captured without artificial fill.',
+                    date: '08 December 2025',
+                    spec: '85mm · f/2.0 · 1/320s',
+                    layout: 'normal'
+                },
+                {
+                    id: 'p5',
+                    title: 'Blue Hour Basin',
+                    category: 'Landscape',
+                    src: 'assets/landscape-twilight.jpg',
+                    desc: 'Still water reflecting indigo peaks after the last sunlight faded.',
+                    date: '21 December 2025',
+                    spec: '40mm · f/4.0 · 1/60s',
+                    layout: 'wide'
+                },
+                {
+                    id: 'p6',
+                    title: 'Concrete Cathedral',
+                    category: 'Architecture',
+                    src: 'assets/arch-beams.jpg',
+                    desc: 'Shafts of midday sunlight cutting between massive brutalist columns.',
+                    date: '05 January 2026',
+                    spec: '24mm · f/4.0 · 1/400s',
+                    layout: 'wide'
+                },
+                {
+                    id: 'p7',
+                    title: 'Midnight Crossing',
+                    category: 'Street',
+                    src: 'assets/street-crossing.jpg',
+                    desc: 'Neon reflections across wet asphalt at a downtown intersection.',
+                    date: '17 January 2026',
+                    spec: '35mm · f/1.4 · 1/160s',
+                    layout: 'normal'
+                },
+                {
+                    id: 'p8',
+                    title: 'Quiet Gallery Hall',
+                    category: 'Architecture',
+                    src: 'assets/arch-interior.jpg',
+                    desc: 'Minimal concrete wall bathed in diffused northern skylight.',
+                    date: '29 January 2026',
+                    spec: '35mm · f/5.6 · 1/125s',
+                    layout: 'normal'
+                },
+                {
+                    id: 'p9',
+                    title: 'Ochre Wall Passage',
+                    category: 'Portrait',
+                    src: 'assets/portrait-ochre.jpg',
+                    desc: 'Warm sunlit plaster and cobalt shutters along an old town lane.',
+                    date: '11 February 2026',
+                    spec: '50mm · f/2.8 · 1/640s',
+                    layout: 'normal'
+                },
+                {
+                    id: 'p10',
+                    title: 'Rooftop Signals',
+                    category: 'Street',
+                    src: 'assets/street-rooftops.jpg',
+                    desc: 'Teal dusk settling over apartment skylines and warm red windows.',
+                    date: '24 February 2026',
+                    spec: '70mm · f/2.8 · 1/80s',
+                    layout: 'wide'
+                },
+                {
+                    id: 'p11',
+                    title: 'Pale Mesa Horizon',
+                    category: 'Landscape',
+                    src: 'assets/landscape-mesa.jpg',
+                    desc: 'Eroded sandstone formations softened by high-altitude haze.',
+                    date: '09 March 2026',
+                    spec: '50mm · f/8.0 · 1/500s',
+                    layout: 'wide'
+                },
+                {
+                    id: 'p12',
+                    title: 'Into White Fog',
+                    category: 'Landscape',
+                    src: 'assets/landscape-fog.jpg',
+                    desc: 'A lone traveler disappearing into heavy coastal mist.',
+                    date: '22 March 2026',
+                    spec: '35mm · f/4.0 · 1/1000s',
+                    layout: 'normal'
+                }
+            ];
+
+            var CATEGORIES = ['All', 'Landscape', 'Street', 'Architecture', 'Portrait'];
+            var activeView = 'home';
+            var activeCategory = 'All';
+            var currentList = PHOTOS;
+            var currentIndex = 0;
+            var lastTrigger = null;
+
+            var header = document.getElementById('siteHeader');
+            var homeGrid = document.getElementById('homeGrid');
+            var galleryGrid = document.getElementById('galleryGrid');
+            var filterRail = document.getElementById('filterRail');
+            var galleryCount = document.getElementById('galleryCount');
+
+            var lightbox = document.getElementById('lightbox');
+            var lbImg = document.getElementById('lbImg');
+            var lbCounter = document.getElementById('lbCounter');
+            var lbCategory = document.getElementById('lbCategory');
+            var lbTitle = document.getElementById('lbTitle');
+            var lbDesc = document.getElementById('lbDesc');
+            var lbDate = document.getElementById('lbDate');
+            var lbSpec = document.getElementById('lbSpec');
+            var lbToggleHud = document.getElementById('lbToggleHud');
+            var lbStage = document.getElementById('lbStage');
+
+            function updateHeaderStyle() {
+                var solid = activeView !== 'home' || window.scrollY > 40;
+                header.classList.toggle('scrolled', solid);
+                header.classList.toggle('solid', activeView !== 'home');
+            }
+
+            window.addEventListener('scroll', updateHeaderStyle, { passive: true });
+
+            function setView(viewName) {
+                activeView = viewName;
+                var views = document.querySelectorAll('.view');
+                for (var i = 0; i < views.length; i++) {
+                    views[i].classList.toggle('active', views[i].id === 'view-' + viewName);
+                }
+                var navButtons = document.querySelectorAll('.primary-nav .nav-link');
+                for (var j = 0; j < navButtons.length; j++) {
+                    if (navButtons[j].getAttribute('data-nav') === viewName) {
+                        navButtons[j].setAttribute('aria-current', 'page');
+                    } else {
+                        navButtons[j].removeAttribute('aria-current');
+                    }
+                }
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                updateHeaderStyle();
+            }
+
+            var navTriggers = document.querySelectorAll('[data-nav]');
+            for (var n = 0; n < navTriggers.length; n++) {
+                navTriggers[n].addEventListener('click', function () {
+                    setView(this.getAttribute('data-nav'));
+                });
+            }
+
+            function createCard(photo, list, idx, useEditorialSpans) {
+                var article = document.createElement('article');
+                article.className = 'photo-card' + (useEditorialSpans && photo.layout !== 'normal' ? ' ' + photo.layout : '');
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'photo-trigger';
+                btn.setAttribute('aria-label', 'Open ' + photo.title + ' (' + photo.category + ')');
+                btn.innerHTML =
+                    '<div class="photo-frame"><img src="' +
+                    photo.src +
+                    '" alt="' +
+                    photo.title +
+                    '" loading="lazy" decoding="async" /></div>' +
+                    '<div class="photo-caption"><span class="photo-title">' +
+                    photo.title +
+                    '</span><span class="photo-cat">' +
+                    photo.category +
+                    '</span></div>';
+
+                btn.addEventListener('click', function () {
+                    lastTrigger = btn;
+                    openLightbox(list, idx);
+                });
+
+                article.appendChild(btn);
+                return article;
+            }
+
+            function renderHome() {
+                homeGrid.innerHTML = '';
+                var subset = PHOTOS.slice(0, 6);
+                for (var i = 0; i < subset.length; i++) {
+                    homeGrid.appendChild(createCard(subset[i], subset, i, true));
+                }
+            }
+
+            function renderFilters() {
+                filterRail.innerHTML = '';
+                for (var i = 0; i < CATEGORIES.length; i++) {
+                    (function (cat) {
+                        var count =
+                            cat === 'All'
+                                ? PHOTOS.length
+                                : PHOTOS.filter(function (p) {
+                                      return p.category === cat;
+                                  }).length;
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'filter-pill';
+                        btn.setAttribute('aria-pressed', String(activeCategory === cat));
+                        btn.innerHTML = '<span>' + cat + '</span><span class="filter-pill-count">' + count + '</span>';
+                        btn.addEventListener('click', function () {
+                            activeCategory = cat;
+                            renderFilters();
+                            renderGallery();
+                        });
+                        filterRail.appendChild(btn);
+                    })(CATEGORIES[i]);
+                }
+            }
+
+            function renderGallery() {
+                var filtered =
+                    activeCategory === 'All'
+                        ? PHOTOS
+                        : PHOTOS.filter(function (p) {
+                              return p.category === activeCategory;
+                          });
+                galleryCount.textContent = filtered.length + (filtered.length === 1 ? ' photograph' : ' photographs');
+                galleryGrid.innerHTML = '';
+                for (var i = 0; i < filtered.length; i++) {
+                    galleryGrid.appendChild(createCard(filtered[i], filtered, i, activeCategory === 'All'));
+                }
+            }
+
+            function renderLightboxFrame() {
+                var p = currentList[currentIndex];
+                lbImg.src = p.src;
+                lbImg.alt = p.title;
+                lbCounter.textContent =
+                    String(currentIndex + 1).padStart(2, '0') + ' / ' + String(currentList.length).padStart(2, '0');
+                lbCategory.textContent = p.category;
+                lbTitle.textContent = p.title;
+                lbDesc.textContent = p.desc;
+                lbDate.textContent = p.date;
+                lbSpec.textContent = p.spec;
+            }
+
+            function openLightbox(list, index) {
+                currentList = list;
+                currentIndex = index;
+                lightbox.classList.remove('hud-hidden');
+                lbToggleHud.textContent = 'Hide Info';
+                renderLightboxFrame();
+                lightbox.classList.add('open');
+                lightbox.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                document.getElementById('lbClose').focus();
+            }
+
+            function closeLightbox() {
+                lightbox.classList.remove('open');
+                lightbox.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                if (lastTrigger) lastTrigger.focus();
+            }
+
+            function stepLightbox(delta) {
+                currentIndex = (currentIndex + delta + currentList.length) % currentList.length;
+                renderLightboxFrame();
+            }
+
+            document.getElementById('lbClose').addEventListener('click', closeLightbox);
+            document.getElementById('lbPrev').addEventListener('click', function () {
+                stepLightbox(-1);
+            });
+            document.getElementById('lbNext').addEventListener('click', function () {
+                stepLightbox(1);
+            });
+            lbToggleHud.addEventListener('click', function () {
+                var hidden = lightbox.classList.toggle('hud-hidden');
+                lbToggleHud.textContent = hidden ? 'Show Info' : 'Hide Info';
+            });
+
+            lbImg.addEventListener('click', function () {
+                var hidden = lightbox.classList.toggle('hud-hidden');
+                lbToggleHud.textContent = hidden ? 'Show Info' : 'Hide Info';
+            });
+
+            // Touch swipe support on mobile
+            var touchStartX = 0;
+            lbStage.addEventListener(
+                'touchstart',
+                function (e) {
+                    touchStartX = e.changedTouches[0].clientX;
+                },
+                { passive: true }
+            );
+            lbStage.addEventListener(
+                'touchend',
+                function (e) {
+                    var dx = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(dx) > 48) {
+                        stepLightbox(dx < 0 ? 1 : -1);
+                    }
+                },
+                { passive: true }
+            );
+
+            document.addEventListener('keydown', function (e) {
+                if (!lightbox.classList.contains('open')) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') stepLightbox(-1);
+                if (e.key === 'ArrowRight') stepLightbox(1);
+            });
+
+            renderHome();
+            renderFilters();
+            renderGallery();
+            updateHeaderStyle();
+        })();
+    </script>
+</body>
+</html>
